@@ -2,7 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import bodyParser from 'body-parser';
+import cookieParser from 'cookie-parser';
 import { google } from 'googleapis';
+import './db.js'; // Initialize database
+import authRoutes from './routes/auth.js';
+import adminRoutes from './routes/admin.js';
 
 dotenv.config();
 
@@ -16,6 +20,7 @@ app.use(cors({
 }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Google Calendar OAuth2 Client Setup
 const oauth2Client = new google.auth.OAuth2(
@@ -30,6 +35,12 @@ oauth2Client.setCredentials({
 });
 
 const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+
+// Auth routes
+app.use('/api/auth', authRoutes);
+
+// Admin routes
+app.use('/api/admin', adminRoutes);
 
 /**
  * Health check endpoint
